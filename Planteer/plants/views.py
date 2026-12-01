@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpRequest
-from .models import Plant, Comment
+from .models import Plant, Comment, Country
 
 
 def all_plants_view(request: HttpRequest):
@@ -17,12 +17,18 @@ def all_plants_view(request: HttpRequest):
     elif edible == "no":
         plants = plants.filter(is_edible=False)
 
+    country = request.GET.get("country", "")
+    if country:
+        plants = plants.filter(countries__id=country)
+
     return render(request, "plants/all_plants.html", {
         "plants": plants,
         "plants_count": plants.count(),
         "categories": Plant.Category.choices,
         "category": category,
         "edible": edible,
+        "countries": Country.objects.order_by("name"),
+        "country": country,
     })
 
 
@@ -51,10 +57,11 @@ def add_plant_view(request: HttpRequest):
             is_edible="is_edible" in request.POST,
         )
         new_plant.save()
+        new_plant.countries.set(request.POST.getlist("countries"))
 
         return redirect("plants:plant_detail_view", plant_id=new_plant.id)
 
-    return render(request, "plants/add_plant.html", {"categories": Plant.Category.choices})
+    return render(request, "plants/add_plant.html", {"categories": Plant.Category.choices, "countries": Country.objects.order_by("name")})
 
 
 def update_plant_view(request: HttpRequest, plant_id: int):
@@ -70,10 +77,11 @@ def update_plant_view(request: HttpRequest, plant_id: int):
         if "image" in request.FILES:
             plant.image = request.FILES["image"]
         plant.save()
+        plant.countries.set(request.POST.getlist("countries"))
 
         return redirect("plants:plant_detail_view", plant_id=plant.id)
 
-    return render(request, "plants/update_plant.html", {"plant": plant, "categories": Plant.Category.choices})
+    return render(request, "plants/update_plant.html", {"plant": plant, "categories": Plant.Category.choices, "countries": Country.objects.order_by("name")})
 
 
 def delete_plant_view(request: HttpRequest, plant_id: int):
@@ -122,3 +130,9 @@ def delete_comment_view(request: HttpRequest, comment_id: int):
         comment.delete()
 
     return redirect("plants:plant_detail_view", plant_id=plant_id)
+def country_plants_view(request: HttpRequest, country_id: int):
+
+    country = get_object_or_404(Country, pk=country_id)
+    plants = country.plants.order_by("-created_at")
+
+    return render(request, "plants/country_plants.html", {"country": country, "plants": plants})

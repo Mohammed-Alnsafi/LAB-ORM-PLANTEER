@@ -1,0 +1,28 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ country.name }} | Planteer{% endblock %}
+
+{% block content %}
+
+<div class="container page">
+    <div class="country-head">
+        <img src="{{ country.flag.url }}" alt="{{ country.name }} flag">
+        <div>
+            <h1 class="page-title">Plants of {{ country.name }}</h1>
+            <p class="results-count">{{ plants|length }} native plant{{ plants|length|pluralize }}</p>
+        </div>
+    </div>
+
+    <div class="plants-grid">
+        {% for plant in plants %}
+            {% include 'plants/plant_card.html' %}
+        {% empty %}
+            <div class="empty">
+                <p>No plants from {{ country.name }} yet.</p>
+                <a href="{% url 'plants:all_plants_view' %}" class="btn">Browse all plants</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

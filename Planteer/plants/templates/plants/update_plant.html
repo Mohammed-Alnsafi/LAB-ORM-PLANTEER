@@ -55,6 +55,21 @@
                 This plant is edible
             </label>
 
+            <fieldset class="countries-field">
+                <legend>Native to</legend>
+                <div class="country-options">
+                    {% for country in countries %}
+                        <label class="country-option">
+                            <input type="checkbox" name="countries" value="{{ country.id }}" {% if country in plant.countries.all %}checked{% endif %}>
+                            <img src="{{ country.flag.url }}" alt="">
+                            {{ country.name }}
+                        </label>
+                    {% empty %}
+                        <p class="hint">No countries yet.</p>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
             <div class="form-actions">
                 <button type="submit" class="btn">Save changes</button>
                 <a href="{% url 'plants:plant_detail_view' plant.id %}" class="text-link">Cancel</a>
